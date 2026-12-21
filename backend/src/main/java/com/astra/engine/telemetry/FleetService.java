@@ -161,4 +161,9 @@ public class FleetService {
             }
         }
     }
+
+    @Transactional(readOnly = true)
+    public long countVehicles() {
+        return vehicleRepository.count();
+    }
 }

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+.git/
+.gitignore
+.vscode/
+.idea/
+.env
+.env.*
+src/environments/environment.ts
+*.log

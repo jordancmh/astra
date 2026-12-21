@@ -41,17 +41,18 @@ class NegotiationEventRepositoryTest {
 
     @Test
     void findByVehicleIdOrderByCreatedAtDesc_returnsSortedEvents() {
+        String testVehicleId = "V-REPO-TEST-EVENTS";
         NegotiationEvent e1 = new NegotiationEvent(
-                "D-001", "V-005", "RT-004", "Conceded detour to V-004", Instant.now().minusSeconds(10)
+                "D-001", testVehicleId, "RT-004", "Conceded detour to V-004", Instant.now().minusSeconds(10)
         );
         repository.save(e1);
 
         NegotiationEvent e2 = new NegotiationEvent(
-                "D-002", "V-005", "RT-004", "Rerouted around congestion", Instant.now()
+                "D-002", testVehicleId, "RT-004", "Rerouted around congestion", Instant.now()
         );
         repository.save(e2);
 
-        List<NegotiationEvent> events = repository.findByVehicleIdOrderByCreatedAtDesc("V-005");
+        List<NegotiationEvent> events = repository.findByVehicleIdOrderByCreatedAtDesc(testVehicleId);
         assertThat(events).hasSize(2);
         assertThat(events.get(0).getEventMessage()).isEqualTo("Rerouted around congestion");
     }

@@ -1,0 +1,14 @@
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+tests/
+pytest.ini
+.coverage
+htmlcov/
+.env
+.env.*
+.git/
