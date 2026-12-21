@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core'
 import { HttpClient } from '@angular/common/http';
 import { Subject, Observable, timer, catchError, of, tap, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { environment } from '../../../environments/environment';
 import {
   FleetVehicle,
   FleetRoute,
@@ -19,8 +20,10 @@ export class FleetTelemetryService {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly fleetApiUrl = 'http://localhost:8080/api/v1/fleet';
-  private readonly simulationApiUrl = 'http://localhost:8080/api/v1/simulation';
+  private readonly baseUrl = environment.apiBaseUrl;
+  private readonly fleetApiUrl = `${this.baseUrl}/v1/fleet`;
+  private readonly fleetFallbackUrl = `${this.baseUrl}/fleet`;
+  private readonly simulationApiUrl = `${this.baseUrl}/v1/simulation`;
 
   // State Signals
   readonly vehicles = signal<FleetVehicle[]>([]);
@@ -78,7 +81,7 @@ export class FleetTelemetryService {
       }),
       catchError((err) => {
         // Fallback convenience alias if needed
-        return this.http.get<FleetStateResponse>('http://localhost:8080/api/fleet').pipe(
+        return this.http.get<FleetStateResponse>(this.fleetFallbackUrl).pipe(
           tap((fallbackResponse) => {
             if (fallbackResponse) this.updateFleetState(fallbackResponse);
           }),

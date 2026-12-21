@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { timer, of } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { environment } from '../../../environments/environment';
 import { AnomalyService } from './anomaly.service';
 import { FleetTelemetryService } from './fleet-telemetry.service';
 import {
@@ -21,8 +22,9 @@ export class EventLogService {
   private readonly fleetTelemetryService = inject(FleetTelemetryService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly eventsApiUrl = 'http://localhost:8080/api/v1/events?limit=50';
-  private readonly eventsFallbackUrl = 'http://localhost:8080/api/events?limit=50';
+  private readonly baseUrl = environment.apiBaseUrl;
+  private readonly eventsApiUrl = `${this.baseUrl}/v1/events?limit=50`;
+  private readonly eventsFallbackUrl = `${this.baseUrl}/events?limit=50`;
 
   // Signals
   readonly events = signal<LogEntry[]>([]);

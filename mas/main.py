@@ -78,7 +78,8 @@ async def run_daemon(
             logger.info("Shutting down fleet monitor and disconnecting client...")
             await monitor.stop()
             await client.disconnect()
-            break
+            if stop_event.is_set():
+                break
 
         except (asyncio.CancelledError, KeyboardInterrupt):
             logger.info("Received termination signal, shutting down MAS daemon...")

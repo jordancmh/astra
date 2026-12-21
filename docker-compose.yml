@@ -4,34 +4,132 @@ services:
     container_name: astra-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: astra_db
-      POSTGRES_USER: astra_user
-      POSTGRES_PASSWORD: astra_password
+      POSTGRES_DB: ${POSTGRES_DB:-astra_db}
+      POSTGRES_USER: ${POSTGRES_USER:-astra_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-astra_password}
     ports:
-      - "5433:5432"
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U astra_user -d astra_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-astra_user} -d ${POSTGRES_DB:-astra_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
+      start_period: 10s
+    mem_limit: 512m
+    mem_reservation: 256m
     networks:
-      - astra-network
+      - astra-net
+
   graphhopper:
     image: israelhikingmap/graphhopper:latest
     container_name: astra-graphhopper
-    ports:
-      - "8989:8989"
-    volumes:
-      - ./routing-data:/data
-    command: ["--input", "/data/klang-valley.osm.pbf", "--config", "/data/config.yml", "--graph-cache", "/data/graph-cache"]
     restart: unless-stopped
-    
+    environment:
+      JAVA_OPTS: ${GH_JAVA_OPTS:--Xmx512m -Xms256m}
+    ports:
+      - "${GRAPHHOPPER_HOST_PORT:-8989}:8989"
+    volumes:
+      - ./routing-data/klang-valley.osm.pbf:/data/klang-valley.osm.pbf:ro
+      - ./routing-data/config.yml:/data/config.yml:ro
+      - graphhopper_cache:/data/graph-cache
+    command:
+      - "--input"
+      - "/data/klang-valley.osm.pbf"
+      - "--config"
+      - "/data/config.yml"
+      - "--graph-cache"
+      - "/data/graph-cache"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8989/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    mem_limit: 768m
+    mem_reservation: 384m
+    networks:
+      - astra-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: astra-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      graphhopper:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-astra_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-astra_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-astra_password}
+      SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL:-false}
+      GRAPHHOPPER_URL: http://graphhopper:8989
+      GRAPHHOPPER_TIMEOUT_MS: ${GRAPHHOPPER_TIMEOUT_MS:-5000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200,http://localhost,http://127.0.0.1}
+      JAVA_OPTS: ${BACKEND_JAVA_OPTS:--XX:+UseContainerSupport -Xmx512m -Xms256m}
+    ports:
+      - "${BACKEND_HOST_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 35s
+    mem_limit: 768m
+    mem_reservation: 384m
+    networks:
+      - astra-net
+
+  mas:
+    build:
+      context: ./mas
+      dockerfile: Dockerfile
+    container_name: astra-mas
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    # NFR 2.1 Security Perimeter: Strictly MCP SSE endpoint only — zero DB variables or credentials
+    environment:
+      MCP_SERVER_URL: http://backend:8080/sse
+      POLL_INTERVAL: ${MAS_POLL_INTERVAL:-2.0}
+      MAS_ENVIRONMENT: ${MAS_ENVIRONMENT:-production}
+      MAS_LOG_LEVEL: ${MAS_LOG_LEVEL:-INFO}
+    mem_limit: 256m
+    mem_reservation: 128m
+    networks:
+      - astra-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: astra-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN:-}
+    ports:
+      - "${FRONTEND_HOST_PORT:-4200}:80"
+    mem_limit: 128m
+    mem_reservation: 64m
+    networks:
+      - astra-net
+
 volumes:
   postgres_data:
     driver: local
+  graphhopper_cache:
+    driver: local
 
 networks:
-  astra-network:
+  astra-net:
     driver: bridge

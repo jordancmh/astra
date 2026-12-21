@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { FleetTelemetryService } from './fleet-telemetry.service';
 import { FleetStateResponse, SimulationStatus } from '../models/fleet.model';
+import { environment } from '../../../environments/environment';
 
 describe('FleetTelemetryService', () => {
   let service: FleetTelemetryService;
@@ -83,7 +84,7 @@ describe('FleetTelemetryService', () => {
   it('should update signals on fetchFleetState', () => {
     service.fetchFleetState().subscribe();
 
-    const req = httpMock.expectOne('http://localhost:8080/api/v1/fleet');
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`);
     expect(req.request.method).toBe('GET');
     req.flush(mockResponse);
 
@@ -96,7 +97,7 @@ describe('FleetTelemetryService', () => {
 
   it('should filter vehicles reactively by status', () => {
     service.fetchFleetState().subscribe();
-    const req = httpMock.expectOne('http://localhost:8080/api/v1/fleet');
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`);
     req.flush(mockResponse);
 
     expect(service.filteredVehicles().length).toBe(2);
@@ -112,7 +113,7 @@ describe('FleetTelemetryService', () => {
 
   it('should select vehicle and compute selectedVehicle signal', () => {
     service.fetchFleetState().subscribe();
-    const req = httpMock.expectOne('http://localhost:8080/api/v1/fleet');
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`);
     req.flush(mockResponse);
 
     service.selectVehicle('V-001');
@@ -125,12 +126,12 @@ describe('FleetTelemetryService', () => {
 
   it('should trigger startSimulation and pauseSimulation', () => {
     service.startSimulation().subscribe();
-    const startReq = httpMock.expectOne('http://localhost:8080/api/v1/simulation/start');
+    const startReq = httpMock.expectOne(`${environment.apiBaseUrl}/v1/simulation/start`);
     startReq.flush({ running: true, vehicleCount: 5, tickCount: 1, message: 'Running' } as SimulationStatus);
     expect(service.isSimulationRunning()).toBeTrue();
 
     service.pauseSimulation().subscribe();
-    const stopReq = httpMock.expectOne('http://localhost:8080/api/v1/simulation/stop');
+    const stopReq = httpMock.expectOne(`${environment.apiBaseUrl}/v1/simulation/stop`);
     stopReq.flush({ running: false, vehicleCount: 5, tickCount: 5, message: 'Paused' } as SimulationStatus);
     expect(service.isSimulationRunning()).toBeFalse();
   });
