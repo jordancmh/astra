@@ -73,17 +73,17 @@ export const ANOMALY_TYPE_CONFIG: Record<
   AnomalyType,
   { label: string; color: string; fillOpacity: number; strokeWidth: number }
 > = {
-  ROAD_CLOSURE: { label: 'Road Closure', color: '#ef4444', fillOpacity: 0.35, strokeWidth: 2 },
-  CONGESTION: { label: 'Congestion', color: '#f59e0b', fillOpacity: 0.30, strokeWidth: 2 },
-  WEATHER: { label: 'Severe Weather', color: '#06b6d4', fillOpacity: 0.25, strokeWidth: 1.5 },
-  ACCIDENT: { label: 'Major Accident', color: '#f97316', fillOpacity: 0.35, strokeWidth: 2 },
+  ROAD_CLOSURE: { label: 'Road closure', color: '#f6cb1f', fillOpacity: 0.45, strokeWidth: 1.5 },
+  CONGESTION: { label: 'Congestion', color: '#f6cb1f', fillOpacity: 0.45, strokeWidth: 1.5 },
+  WEATHER: { label: 'Severe weather', color: '#f6cb1f', fillOpacity: 0.45, strokeWidth: 1.5 },
+  ACCIDENT: { label: 'Accident', color: '#f6cb1f', fillOpacity: 0.45, strokeWidth: 1.5 },
 };
 
 export const CORRIDOR_PRESETS: AnomalyPreset[] = [
   {
     id: 'preset-fed-hwy',
     name: 'Federal Highway',
-    corridor: 'Subang Jaya — Petaling Jaya',
+    corridor: 'Subang Jaya to Petaling Jaya',
     type: 'ROAD_CLOSURE',
     severity: 'HIGH',
     latitude: 3.0833,
@@ -93,8 +93,8 @@ export const CORRIDOR_PRESETS: AnomalyPreset[] = [
   },
   {
     id: 'preset-ldp',
-    name: 'LDP (Kelana Jaya)',
-    corridor: 'Kelana Jaya — Puchong',
+    name: 'LDP',
+    corridor: 'Kelana Jaya to Puchong',
     type: 'CONGESTION',
     severity: 'MEDIUM',
     latitude: 3.1085,
@@ -104,8 +104,8 @@ export const CORRIDOR_PRESETS: AnomalyPreset[] = [
   },
   {
     id: 'preset-npe',
-    name: 'NPE (Bangsar / Pantai)',
-    corridor: 'Pantai Dalam — Bangsar',
+    name: 'NPE',
+    corridor: 'Pantai Dalam to Bangsar',
     type: 'ACCIDENT',
     severity: 'CRITICAL',
     latitude: 3.1180,
@@ -115,8 +115,8 @@ export const CORRIDOR_PRESETS: AnomalyPreset[] = [
   },
   {
     id: 'preset-klcc',
-    name: 'KLCC Core',
-    corridor: 'Jalan Ampang / City Centre',
+    name: 'KLCC',
+    corridor: 'Jalan Ampang',
     type: 'WEATHER',
     severity: 'LOW',
     latitude: 3.1579,

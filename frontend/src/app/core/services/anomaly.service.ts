@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { DISRUPTION_TYPES, UI_ERRORS } from '../constants/display.constants';
 import {
   AnomalyClearResponse,
   AnomalyEvent,
@@ -23,6 +24,7 @@ export class AnomalyService {
   readonly activeAnomalies = signal<NetworkAnomaly[]>([]);
   readonly isDroppingOnMap = signal<boolean>(false);
   readonly selectedCoordinates = signal<[number, number] | null>(null);
+  readonly draftDisruption = signal<{ longitude: number; latitude: number; radiusMeters: number } | null>(null);
   readonly isLoading = signal<boolean>(false);
   readonly lastInjected = signal<AnomalyInjectResponse | null>(null);
 
@@ -59,12 +61,7 @@ export class AnomalyService {
 
   injectAnomaly(request: AnomalyInjectRequest): Observable<AnomalyInjectResponse> {
     if (!this.isWithinKlangValley(request.longitude, request.latitude)) {
-      return throwError(
-        () =>
-          new Error(
-            `Coordinates [${request.longitude}, ${request.latitude}] are outside Klang Valley bounds (Lat: ${KLANG_VALLEY_BOUNDS.minLat}..${KLANG_VALLEY_BOUNDS.maxLat}, Lng: ${KLANG_VALLEY_BOUNDS.minLng}..${KLANG_VALLEY_BOUNDS.maxLng})`
-          )
-      );
+      return throwError(() => new Error(UI_ERRORS.OUT_OF_BOUNDS));
     }
 
     this.isLoading.set(true);
@@ -83,7 +80,7 @@ export class AnomalyService {
             anomalyId: res.anomalyId,
             anomalyType: res.anomalyType,
             severity: res.severity,
-            message: `${res.anomalyType} injected (${res.anomalyId}) affecting ${res.affectedRouteIds.length} routes`,
+            message: `${DISRUPTION_TYPES[res.anomalyType].label} added, routes affected: ${res.affectedRouteIds.length}`,
             timestamp: new Date(),
           });
 
@@ -110,7 +107,7 @@ export class AnomalyService {
           eventType: 'CLEARED',
           anomalyId: id,
           severity: 'LOW',
-          message: `Disruption ${id} cleared from network`,
+          message: `Disruption ${id} cleared`,
           timestamp: new Date(),
         });
       }),
@@ -134,7 +131,7 @@ export class AnomalyService {
             id: `evt-${Date.now()}`,
             eventType: 'ALL_CLEARED',
             severity: 'LOW',
-            message: `All network disruptions cleared (${res.clearedCount} resolved)`,
+            message: `All disruptions cleared (${res.clearedCount}).`,
             timestamp: new Date(),
           });
         }),
@@ -151,6 +148,12 @@ export class AnomalyService {
 
   setSelectedCoordinates(coords: [number, number] | null): void {
     this.selectedCoordinates.set(coords);
+  }
+
+  setDraftDisruption(
+    draft: { longitude: number; latitude: number; radiusMeters: number } | null
+  ): void {
+    this.draftDisruption.set(draft);
   }
 
   generateGeodesicPolygon(
