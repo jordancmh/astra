@@ -2,12 +2,28 @@ import { AnomalySeverity, AnomalyType } from '../models/anomaly.model';
 import { EventCategory, LogEntry } from '../models/event-log.model';
 import { CargoPriority, FleetVehicle, VehicleStatus } from '../models/fleet.model';
 
+/**
+ * Hex equivalents of the hue-165 and Malaysian road-sign tokens in `frontend/src/styles.css` (`:root`).
+ * Mapbox GL style and paint expressions cannot read CSS custom properties at runtime,
+ * so keep these values synchronized with `frontend/src/styles.css`.
+ */
+export const MAP_PAINT_COLORS = {
+  onRoute: '#00633e', // --on-route
+  rerouting: '#0d53af', // --rerouting
+  disrupted: '#ac1b18', // --disrupted
+  idle: '#55655d', // --ink-soft (idle truck)
+  ink: '#12261d', // --ink
+  hazard: '#f6cb1f', // --hazard
+  hazardInk: '#2f2604', // --hazard-ink
+  white: '#ffffff',
+} as const;
+
 export const TRUCK_STATUS_DISPLAY: Record<VehicleStatus, { label: string; color: string }> = {
-  NOMINAL: { label: 'On route', color: '#00633e' },
-  INTERSECTED: { label: 'Disruption ahead', color: '#ac1b18' },
-  DISRUPTED: { label: 'Disrupted', color: '#ac1b18' },
-  REROUTING: { label: 'Rerouting', color: '#0d53af' },
-  IDLE: { label: 'Idle', color: '#55655d' },
+  NOMINAL: { label: 'On route', color: MAP_PAINT_COLORS.onRoute },
+  INTERSECTED: { label: 'Disruption ahead', color: MAP_PAINT_COLORS.disrupted },
+  DISRUPTED: { label: 'Disrupted', color: MAP_PAINT_COLORS.disrupted },
+  REROUTING: { label: 'Rerouting', color: MAP_PAINT_COLORS.rerouting },
+  IDLE: { label: 'Idle', color: MAP_PAINT_COLORS.idle },
 };
 
 export const CARGO_LABELS: Record<CargoPriority, string> = {

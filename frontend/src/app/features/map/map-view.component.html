@@ -1,1 +1,15 @@
 <div #mapContainer class="map-container"></div>
+@if (mapProblem(); as problem) {
+  <div class="problem" role="status">
+    <strong>The map could not load</strong>
+    @if (problem === 'token') {
+      <p>
+        Add a Mapbox public token: <code>MAPBOX_ACCESS_TOKEN</code> in <code>.env</code> for Docker, or
+        <code>mapboxToken</code> in <code>environment.ts</code> for local development.
+      </p>
+    } @else {
+      <p>Mapbox is not reachable. Check the network connection, then reload.</p>
+    }
+    <p>Truck status and activity still update.</p>
+  </div>
+}

@@ -7,6 +7,7 @@ import {
   DISRUPTION_TYPES,
   formatBackendError,
   isBackendUnreachableError,
+  MAP_PAINT_COLORS,
   SEVERITY_LABELS,
   TRUCK_STATUS_DISPLAY,
   UI_ERRORS,
@@ -29,6 +30,24 @@ describe('display.constants', () => {
       for (const entry of Object.values(TRUCK_STATUS_DISPLAY)) {
         expect(entry.color.toLowerCase()).not.toBe('#f6cb1f');
       }
+    });
+
+    it('should define MAP_PAINT_COLORS matching road-sign tokens with hazard distinct from truck statuses', () => {
+      expect(MAP_PAINT_COLORS).toEqual({
+        onRoute: '#00633e',
+        rerouting: '#0d53af',
+        disrupted: '#ac1b18',
+        idle: '#55655d',
+        ink: '#12261d',
+        hazard: '#f6cb1f',
+        hazardInk: '#2f2604',
+        white: '#ffffff',
+      });
+
+      const truckColors = Object.values(TRUCK_STATUS_DISPLAY).map((entry) =>
+        entry.color.toLowerCase()
+      );
+      expect(truckColors).not.toContain(MAP_PAINT_COLORS.hazard.toLowerCase());
     });
   });
 

@@ -1,10 +1,62 @@
-:host {
+.map-view {
   display: block;
+  position: relative;
   width: 100%;
   height: 100%;
 }
 
-.map-container {
+.map-view .map-container {
   width: 100%;
   height: 100%;
+}
+
+/* Mapbox's own controls sit beside the fleet panel, where no other panel covers them. */
+.map-view .mapboxgl-ctrl-top-left {
+  top: 6px;
+  left: 362px;
+}
+
+.map-view .problem {
+  position: absolute;
+  top: 38%;
+  left: 372px;
+  right: 352px;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.map-view .problem strong {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.map-view .problem p {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.map-view .problem code {
+  font-family: var(--font-mono);
+  font-feature-settings: 'zero';
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1239px) {
+  .map-view .mapboxgl-ctrl-top-left {
+    left: 342px;
+  }
+}
+
+@media (max-width: 899px) {
+  .map-view .mapboxgl-ctrl-top-left {
+    left: 0;
+  }
+
+  .map-view .problem {
+    top: 3rem;
+    left: 24px;
+    right: 24px;
+  }
 }
