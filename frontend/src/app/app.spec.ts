@@ -1,10 +1,10 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { App } from './app';
-import { RoutingService } from './core/services/routing.service';
+import { TestBed } from '@angular/core/testing';
 import mapboxgl from 'mapbox-gl';
 import { of } from 'rxjs';
+import { RoutingService } from './core/services/routing.service';
+import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -31,13 +31,14 @@ describe('App', () => {
         {
           provide: RoutingService,
           useValue: {
-            calculateRoute: () => of({
-              routeId: 'RT-001',
-              status: 'OPTIMAL',
-              distanceMeters: 1000,
-              estimatedTimeMs: 100000,
-              geometry: { type: 'LineString', coordinates: [] },
-            }),
+            calculateRoute: () =>
+              of({
+                routeId: 'RT-001',
+                status: 'OPTIMAL',
+                distanceMeters: 1000,
+                estimatedTimeMs: 100000,
+                geometry: { type: 'LineString', coordinates: [] },
+              }),
           },
         },
       ],
@@ -48,6 +49,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+    fixture.destroy();
   });
 
   it('should render the dashboard shell', () => {
@@ -55,5 +57,6 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-dashboard-shell')).toBeTruthy();
+    fixture.destroy();
   });
 });

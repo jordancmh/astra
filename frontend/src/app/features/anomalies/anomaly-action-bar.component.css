@@ -5,6 +5,7 @@
 
 section {
   width: 100%;
+  min-height: 0;
   max-height: 100%;
   display: flex;
   flex-direction: column;
@@ -269,6 +270,15 @@ label:has(:focus-visible) {
 }
 
 @media (max-width: 899px) {
+  section {
+    max-height: none;
+  }
+
+  ul,
+  form {
+    overflow: visible;
+  }
+
   .segments label {
     padding-block: 0.75rem 0.6rem;
   }
