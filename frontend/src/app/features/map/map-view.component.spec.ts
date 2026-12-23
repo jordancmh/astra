@@ -540,10 +540,12 @@ describe('MapViewComponent', () => {
 
     const clearBtn = mockPopupContent?.querySelector('button.btn') as HTMLButtonElement;
     expect(clearBtn?.textContent).toBe('Clear disruption');
+    fleetServiceSpy.fetchFleetState.calls.reset();
     clearBtn.click();
 
     expect(mockPopup.remove).toHaveBeenCalled();
     expect(anomalyServiceSpy.clearAnomaly).toHaveBeenCalledWith('D-001');
+    expect(fleetServiceSpy.fetchFleetState).toHaveBeenCalled();
   });
 
   it('should show missing-token message without creating Mapbox map and still fetch disruptions', () => {

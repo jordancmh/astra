@@ -692,6 +692,9 @@ export class MapViewComponent implements AfterViewInit, OnDestroy {
       this.currentPopupAnomalyId = null;
       this.ngZone.run(() => {
         this.anomalyService.clearAnomaly(anomaly.id).subscribe({
+          next: () => {
+            this.fleetService.fetchFleetState().subscribe();
+          },
           error: () => undefined,
         });
       });
