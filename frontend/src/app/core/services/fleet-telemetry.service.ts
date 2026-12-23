@@ -49,6 +49,9 @@ export class FleetTelemetryService {
     const filter = this.statusFilter();
     const all = this.vehicles();
     if (filter === 'ALL') return all;
+    if (filter === 'DISRUPTED') {
+      return all.filter((v) => v.status === 'DISRUPTED' || v.status === 'INTERSECTED');
+    }
     return all.filter((v) => v.status === filter);
   });
 
@@ -228,6 +231,7 @@ export class FleetTelemetryService {
         this.isBackendReachable.set(true);
         this.isSimulationRunning.set(false);
         this.selectedVehicleId.set(null);
+        this.statusFilter.set('ALL');
         this.vehicles.set([]);
         this.routes.set([]);
         this.summary.set({ total: 0, nominal: 0, rerouting: 0, disrupted: 0 });

@@ -99,20 +99,43 @@ describe('FleetTelemetryService', () => {
     expect(service.isBackendReachable()).toBeTrue();
   });
 
-  it('should filter vehicles reactively by status', () => {
+  it('should filter vehicles reactively by status including INTERSECTED under DISRUPTED', () => {
     service.fetchFleetState().subscribe();
     const req = httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`);
-    req.flush(mockResponse);
+    req.flush({
+      ...mockResponse,
+      vehicles: [
+        ...mockResponse.vehicles,
+        {
+          ...mockResponse.vehicles[0],
+          id: 'V-003',
+          routeId: 'RT-003',
+          status: 'INTERSECTED',
+          intersectedAnomalyId: 'D-002',
+        },
+      ],
+    });
 
-    expect(service.filteredVehicles().length).toBe(2);
+    expect(service.filteredVehicles().length).toBe(3);
 
     service.setStatusFilter('DISRUPTED');
-    expect(service.filteredVehicles().length).toBe(1);
-    expect(service.filteredVehicles()[0].id).toBe('V-001');
+    expect(service.filteredVehicles().map((v) => v.id)).toEqual(['V-001', 'V-003']);
 
     service.setStatusFilter('NOMINAL');
     expect(service.filteredVehicles().length).toBe(1);
     expect(service.filteredVehicles()[0].id).toBe('V-002');
+  });
+
+  it('should reset statusFilter to ALL on resetSimulation', () => {
+    service.setStatusFilter('DISRUPTED');
+    service.selectVehicle('V-001');
+
+    service.resetSimulation().subscribe();
+    const resetReq = httpMock.expectOne(`${environment.apiBaseUrl}/v1/simulation/reset`);
+    resetReq.flush({ running: false, vehicleCount: 0, tickCount: 0, message: 'Reset' } as SimulationStatus);
+
+    expect(service.statusFilter()).toBe('ALL');
+    expect(service.selectedVehicleId()).toBeNull();
   });
 
   it('should select vehicle and compute selectedVehicle signal', () => {

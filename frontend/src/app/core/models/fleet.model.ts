@@ -62,31 +62,31 @@ export const CARGO_PRIORITY_CONFIG: Record<
   { label: string; desc: string; badgeClass: string; color: string }
 > = {
   5: {
-    label: 'P5 CRITICAL',
+    label: 'P5 Medical',
     desc: 'Medical',
     badgeClass: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
     color: '#ef4444',
   },
   4: {
-    label: 'P4 HIGH',
+    label: 'P4 Cold chain',
     desc: 'Cold chain',
     badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
     color: '#f59e0b',
   },
   3: {
-    label: 'P3 MED',
+    label: 'P3 Express parcels',
     desc: 'Express parcels',
     badgeClass: 'bg-blue-500/20 text-blue-300 border border-blue-500/40',
     color: '#3b82f6',
   },
   2: {
-    label: 'P2 STD',
+    label: 'P2 Retail restock',
     desc: 'Retail restock',
     badgeClass: 'bg-slate-700/60 text-slate-300 border border-slate-600',
     color: '#94a3b8',
   },
   1: {
-    label: 'P1 LOW',
+    label: 'P1 Bulk cargo',
     desc: 'Bulk cargo',
     badgeClass: 'bg-slate-800 text-slate-400 border border-slate-700',
     color: '#64748b',
