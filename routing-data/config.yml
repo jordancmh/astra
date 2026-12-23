@@ -15,7 +15,7 @@ graphhopper:
   routing.non_ch.max_waypoint_distance: 1000000
 
   # Essential: required by custom_model to block roads or reduce speed in disrupted zones
-  graph.encoded_values: road_access, car_access, car_average_speed, road_environment, ferry_speed, max_speed
+  graph.encoded_values: road_access, car_access, car_average_speed, road_environment, ferry_speed, max_speed, road_class, track_type
 
 server:
   application_connectors:
