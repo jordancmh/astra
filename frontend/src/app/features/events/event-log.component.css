@@ -1,77 +1,165 @@
-.event-log-container {
+:host {
+  display: block;
+}
+
+section {
   width: 100%;
 }
 
-.event-log-container.expanded {
-  height: 260px;
+.ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.15rem 1.25rem 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.pulse-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: #10b981;
-  box-shadow: 0 0 8px #10b981;
-  animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.title {
+  font-weight: 800;
+  white-space: nowrap;
 }
 
-@keyframes pulse-glow {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
+.title .num {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.latest {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ticker-bar svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-left: auto;
+  flex: none;
+  transition: rotate 0.4s var(--ease-out);
+}
+
+.ticker-bar svg.open {
+  rotate: 180deg;
+}
+
+.drawer-body {
+  padding: 0 1.25rem 0.75rem;
+  animation: reveal 0.35s var(--ease-out);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 -10px 0.35rem;
+}
+
+.filters {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  padding: 0.35rem 10px 0.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.filter-pill:hover {
+  background: var(--hover);
+}
+
+.filter-pill[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.clear-btn {
+  font-size: 0.8125rem;
+}
+
+ol {
+  list-style: none;
+  max-height: min(15rem, 32svh);
+  overflow-y: auto;
+  margin: 0 -10px;
+  padding: 0 10px;
+  scrollbar-width: thin;
+  border-radius: 10px;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 4rem 6.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  font-size: 0.875rem;
+}
+
+li time {
+  color: var(--ink-soft);
+}
+
+.category {
+  font-weight: 700;
+}
+
+.category[data-category='NEGOTIATION'] {
+  color: var(--on-route);
+}
+
+.category[data-category='REROUTE'] {
+  color: var(--rerouting);
+}
+
+.message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+li.empty {
+  display: block;
+  color: var(--ink-soft);
+}
+
+@media (pointer: coarse) {
+  .filter-pill {
+    min-height: 2.75rem;
   }
-  50% {
-    opacity: 0.4;
-    transform: scale(0.85);
+}
+
+@media (max-width: 899px) {
+  li {
+    grid-template-columns: auto 1fr;
+    gap: 0 0.75rem;
   }
-}
 
-/* Category Badges */
-.badge-negotiation {
-  background-color: rgba(88, 28, 135, 0.35);
-  color: #d8b4fe;
-  border-color: rgba(168, 85, 247, 0.4);
-}
+  .message {
+    grid-column: 1 / -1;
+  }
 
-.badge-reroute {
-  background-color: rgba(14, 116, 144, 0.35);
-  color: #67e8f9;
-  border-color: rgba(6, 182, 212, 0.4);
-}
-
-.badge-anomaly {
-  background-color: rgba(159, 18, 57, 0.35);
-  color: #fda4af;
-  border-color: rgba(244, 63, 94, 0.4);
-}
-
-.badge-telemetry {
-  background-color: rgba(6, 78, 59, 0.35);
-  color: #6ee7b7;
-  border-color: rgba(16, 185, 129, 0.4);
-}
-
-.badge-system {
-  background-color: rgba(30, 41, 59, 0.6);
-  color: #cbd5e1;
-  border-color: rgba(71, 85, 105, 0.5);
-}
-
-/* Filter Pills */
-.filter-pill.active-pill {
-  background-color: #1e293b;
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.4);
-}
-
-.filter-pill.inactive-pill {
-  background-color: rgba(15, 23, 42, 0.6);
-  color: #94a3b8;
-  border: 1px solid rgba(51, 65, 85, 0.4);
-}
-
-.filter-pill.inactive-pill:hover {
-  background-color: #1e293b;
-  color: #e2e8f0;
+  .filter-pill {
+    min-height: 2.75rem;
+  }
 }
