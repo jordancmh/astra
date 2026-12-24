@@ -70,8 +70,12 @@ html, body {
   overflow: hidden;
   background: var(--ground);
   color: var(--ink);
-  font: 500 0.9375rem/1.4 var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Keep html at the 16px root size so 0.8125rem stays at least 13px everywhere. */
+body {
+  font: 500 0.9375rem/1.4 var(--font-sans);
 }
 
 :focus-visible {
@@ -255,6 +259,11 @@ html, body {
 .mapboxgl-ctrl-group.mapboxgl-ctrl-group {
   border-radius: 12px;
   box-shadow: var(--shadow);
+}
+.mapboxgl-ctrl-group button:focus-visible {
+  outline: 3px solid var(--rerouting);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 /* One ring spreads from a disruption when it lands on the map. */

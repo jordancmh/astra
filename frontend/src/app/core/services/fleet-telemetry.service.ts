@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Subject, Observable, timer, catchError, of, tap, switchMap } from 'rxjs';
+import { Subject, Observable, timer, catchError, of, tap, exhaustMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
 import { isBackendUnreachableError } from '../constants/display.constants';
@@ -71,7 +71,7 @@ export class FleetTelemetryService {
     timer(0, 2000)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        switchMap(() => {
+        exhaustMap(() => {
           if (!this.isPollingActive) return of(null);
           return this.fetchFleetState();
         })
