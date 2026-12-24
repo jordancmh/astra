@@ -1,0 +1,310 @@
+{
+  "target": "http://56.69.155.162",
+  "timestamp_utc": "2026-12-24T07:30:41.908609+00:00",
+  "vv": {
+    "VV-01": {
+      "seed_status": 200,
+      "seed_ms": 279.14,
+      "start_status": 200,
+      "fleet_ms": 34.54,
+      "vehicle_count": 5,
+      "baseline_routes": {
+        "V-001": {
+          "routeId": "RT-001",
+          "distanceMeters": 37029.255,
+          "estimatedTimeMs": 2230293
+        },
+        "V-002": {
+          "routeId": "RT-002",
+          "distanceMeters": 19699.475,
+          "estimatedTimeMs": 1286522
+        },
+        "V-003": {
+          "routeId": "RT-003",
+          "distanceMeters": 16688.278,
+          "estimatedTimeMs": 1132755
+        },
+        "V-004": {
+          "routeId": "RT-004",
+          "distanceMeters": 12347.503,
+          "estimatedTimeMs": 1091869
+        },
+        "V-005": {
+          "routeId": "RT-005",
+          "distanceMeters": 25413.024,
+          "estimatedTimeMs": 1453553
+        }
+      }
+    },
+    "corridors": {
+      "LDP": {
+        "tag": "VV-02",
+        "inject_status": 201,
+        "inject_ms": 154.73,
+        "reroute_cycle_s": 1.19,
+        "rerouted_vehicles": [
+          "V-002"
+        ],
+        "route_comparison": {
+          "V-002": {
+            "baseline_km": 19.7,
+            "detour_km": 17.4,
+            "baseline_min": 21.44,
+            "detour_min": 18.45
+          }
+        },
+        "sample_events": [
+          {
+            "id": "e4f01157-c9a4-4dc2-b7bc-d54b5e692271",
+            "anomalyId": "D-009",
+            "vehicleId": "V-002",
+            "affectedRoutes": "RT-002",
+            "eventMessage": "Single vehicle disruption at D-009: V-002 assigned primary corridor Federal Highway Express.",
+            "createdAt": "2026-12-24T07:30:43.503268Z"
+          },
+          {
+            "id": "5827ab6b-075d-450b-af41-e663bb7f7169",
+            "anomalyId": "D-009",
+            "vehicleId": "V-002",
+            "affectedRoutes": "RT-002",
+            "eventMessage": "Single vehicle disruption at D-009: V-002 assigned primary corridor Federal Highway Express.",
+            "createdAt": "2026-12-24T07:30:43.487917Z"
+          },
+          {
+            "id": "4c608933-7c8a-41da-9a34-63e5b64c7e56",
+            "anomalyId": "D-008",
+            "vehicleId": "V-005",
+            "affectedRoutes": "RT-005",
+            "eventMessage": "Conflict at D-008 resolved: V-001 granted primary detour via Federal Highway Express; V-005 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-001 < V-005)).",
+            "createdAt": "2026-12-24T07:10:13.130839Z"
+          }
+        ]
+      },
+      "Federal_Highway": {
+        "tag": "VV-03",
+        "inject_status": 201,
+        "inject_ms": 108.9,
+        "reroute_cycle_s": 2.15,
+        "rerouted_vehicles": [
+          "V-001",
+          "V-005"
+        ],
+        "route_comparison": {
+          "V-001": {
+            "baseline_km": 37.03,
+            "detour_km": 32.27,
+            "baseline_min": 37.17,
+            "detour_min": 33.91
+          },
+          "V-005": {
+            "baseline_km": 25.41,
+            "detour_km": 19.39,
+            "baseline_min": 24.23,
+            "detour_min": 20.75
+          }
+        },
+        "sample_events": [
+          {
+            "id": "251affea-f1e3-4864-a4a5-1e02f12e6495",
+            "anomalyId": "D-010",
+            "vehicleId": "V-005",
+            "affectedRoutes": "RT-005",
+            "eventMessage": "Conflict at D-010 resolved: V-001 granted primary detour via Federal Highway Express; V-005 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-001 < V-005)).",
+            "createdAt": "2026-12-24T07:30:46.008012Z"
+          },
+          {
+            "id": "fc50aa0a-3b62-42e5-b8cc-a96cb71b6a1e",
+            "anomalyId": "D-010",
+            "vehicleId": "V-005",
+            "affectedRoutes": "RT-005",
+            "eventMessage": "Conflict at D-010 resolved: V-001 granted primary detour via Federal Highway Express; V-005 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-001 < V-005)).",
+            "createdAt": "2026-12-24T07:30:45.992489Z"
+          },
+          {
+            "id": "3f0b8ecf-af54-4fb8-81d1-e81c1b7b2565",
+            "anomalyId": "D-010",
+            "vehicleId": "V-001",
+            "affectedRoutes": "RT-001",
+            "eventMessage": "Conflict at D-010 resolved: V-001 granted primary detour via Federal Highway Express; V-005 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-001 < V-005)).",
+            "createdAt": "2026-12-24T07:30:45.879710Z"
+          }
+        ]
+      },
+      "NPE": {
+        "tag": "CORRIDOR-NPE",
+        "inject_status": 201,
+        "inject_ms": 152.07,
+        "reroute_cycle_s": 1.69,
+        "rerouted_vehicles": [
+          "V-001"
+        ],
+        "route_comparison": {
+          "V-001": {
+            "baseline_km": 37.03,
+            "detour_km": 29.35,
+            "baseline_min": 37.17,
+            "detour_min": 28.37
+          }
+        },
+        "sample_events": [
+          {
+            "id": "7ca28951-3a8a-4792-a315-4e47665c6b07",
+            "anomalyId": "D-011",
+            "vehicleId": "V-001",
+            "affectedRoutes": "RT-001",
+            "eventMessage": "Conflict at D-011 resolved: V-001 granted primary detour via Federal Highway Express; V-003 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-001 < V-003)).",
+            "createdAt": "2026-12-24T07:30:48.300116Z"
+          },
+          {
+            "id": "52b56bff-35f6-4fb4-a364-b29f54247903",
+            "anomalyId": "D-011",
+            "vehicleId": "V-001",
+            "affectedRoutes": "RT-001",
+            "eventMessage": "Conflict at D-011 resolved: V-001 granted primary detour via Federal Highway Express; V-003 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-001 < V-003)).",
+            "createdAt": "2026-12-24T07:30:48.266068Z"
+          },
+          {
+            "id": "042a95c6-255e-4022-a762-8c2c8de7b783",
+            "anomalyId": "D-011",
+            "vehicleId": "V-001",
+            "affectedRoutes": "RT-001",
+            "eventMessage": "Single vehicle disruption at D-011: V-001 assigned primary corridor Federal Highway Express.",
+            "createdAt": "2026-12-24T07:30:48.203953Z"
+          }
+        ]
+      },
+      "KLCC": {
+        "tag": "CORRIDOR-KLCC",
+        "inject_status": 201,
+        "inject_ms": 224.65,
+        "reroute_cycle_s": null,
+        "rerouted_vehicles": [],
+        "route_comparison": {},
+        "sample_events": [
+          {
+            "id": "a377a4ac-0cfb-43cd-82bf-ee69d26c25f2",
+            "anomalyId": "D-011",
+            "vehicleId": "V-005",
+            "affectedRoutes": "RT-005",
+            "eventMessage": "Conflict at D-011 resolved: V-003 granted primary detour via New Pantai Expressway (NPE); V-005 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-003 < V-005)).",
+            "createdAt": "2026-12-24T07:30:48.875841Z"
+          },
+          {
+            "id": "955f2a4e-f2d4-4b11-a21e-19abe053501a",
+            "anomalyId": "D-011",
+            "vehicleId": "V-005",
+            "affectedRoutes": "RT-005",
+            "eventMessage": "Conflict at D-011 resolved: V-003 granted primary detour via New Pantai Expressway (NPE); V-005 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-003 < V-005)).",
+            "createdAt": "2026-12-24T07:30:48.851721Z"
+          },
+          {
+            "id": "9c87af5b-047c-4b31-84da-c00bab5530e5",
+            "anomalyId": "D-011",
+            "vehicleId": "V-003",
+            "affectedRoutes": "RT-003",
+            "eventMessage": "Conflict at D-011 resolved: V-003 granted primary detour via New Pantai Expressway (NPE); V-005 yielded to New Pantai Expressway (NPE) corridor (Consensus identifier precedence (V-003 < V-005)).",
+            "createdAt": "2026-12-24T07:30:48.744742Z"
+          }
+        ]
+      }
+    },
+    "VV-04": {
+      "delete_status": 200,
+      "delete_ms": 6.56,
+      "nominal_count": 0,
+      "total": 0
+    },
+    "negative_oob_anomaly": {
+      "status": 400,
+      "ms": 16.35,
+      "body": {
+        "error": "Bad Request",
+        "errors": {
+          "latitude": "latitude must be <= 3.30"
+        },
+        "timestamp": "2026-12-24T07:31:07.193069937Z",
+        "status": 400
+      }
+    }
+  },
+  "load_tests": {
+    "10_agents": {
+      "telemetry_post": {
+        "requests": 100,
+        "succeeded": 100,
+        "errors": 0,
+        "min_ms": 9.3,
+        "avg_ms": 30.34,
+        "p50_ms": 19.55,
+        "p95_ms": 115.68,
+        "p99_ms": 195.56,
+        "max_ms": 198.87,
+        "throughput_rps": 277.15
+      },
+      "fleet_get": {
+        "requests": 100,
+        "succeeded": 100,
+        "errors": 0,
+        "min_ms": 13.56,
+        "avg_ms": 45.26,
+        "p50_ms": 42.82,
+        "p95_ms": 71.73,
+        "p99_ms": 78.28,
+        "max_ms": 82.57,
+        "throughput_rps": 196.04
+      }
+    },
+    "25_agents": {
+      "telemetry_post": {
+        "requests": 250,
+        "succeeded": 250,
+        "errors": 0,
+        "min_ms": 10.9,
+        "avg_ms": 44.27,
+        "p50_ms": 42.78,
+        "p95_ms": 78.88,
+        "p99_ms": 98.04,
+        "max_ms": 114.19,
+        "throughput_rps": 510.28
+      },
+      "fleet_get": {
+        "requests": 250,
+        "succeeded": 250,
+        "errors": 0,
+        "min_ms": 10.14,
+        "avg_ms": 108.1,
+        "p50_ms": 105.1,
+        "p95_ms": 192.15,
+        "p99_ms": 218.5,
+        "max_ms": 244.69,
+        "throughput_rps": 205.79
+      }
+    },
+    "50_agents": {
+      "telemetry_post": {
+        "requests": 500,
+        "succeeded": 500,
+        "errors": 0,
+        "min_ms": 5.89,
+        "avg_ms": 75.28,
+        "p50_ms": 59.97,
+        "p95_ms": 165.98,
+        "p99_ms": 199.51,
+        "max_ms": 252.07,
+        "throughput_rps": 543.46
+      },
+      "fleet_get": {
+        "requests": 500,
+        "succeeded": 500,
+        "errors": 0,
+        "min_ms": 13.91,
+        "avg_ms": 214.11,
+        "p50_ms": 183.54,
+        "p95_ms": 515.61,
+        "p99_ms": 671.97,
+        "max_ms": 840.93,
+        "throughput_rps": 194.76
+      }
+    }
+  }
+}
