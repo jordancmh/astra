@@ -1,8 +1,9 @@
 import { Injectable, inject, signal, computed, DestroyRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Subject, Observable, timer, catchError, of, tap, switchMap } from 'rxjs';
+import { Subject, Observable, timer, catchError, of, tap, exhaustMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
+import { isBackendUnreachableError } from '../constants/display.constants';
 import {
   FleetVehicle,
   FleetRoute,
@@ -33,6 +34,8 @@ export class FleetTelemetryService {
   readonly isSimulationRunning = signal<boolean>(false);
   readonly isLoading = signal<boolean>(false);
   readonly lastSyncedAt = signal<Date | null>(null);
+  readonly hasCheckedBackend = signal<boolean>(false);
+  readonly isBackendReachable = signal<boolean>(false);
   readonly statusFilter = signal<'ALL' | 'NOMINAL' | 'DISRUPTED' | 'REROUTING'>('ALL');
 
   // Computed Signals
@@ -46,6 +49,9 @@ export class FleetTelemetryService {
     const filter = this.statusFilter();
     const all = this.vehicles();
     if (filter === 'ALL') return all;
+    if (filter === 'DISRUPTED') {
+      return all.filter((v) => v.status === 'DISRUPTED' || v.status === 'INTERSECTED');
+    }
     return all.filter((v) => v.status === filter);
   });
 
@@ -65,7 +71,7 @@ export class FleetTelemetryService {
     timer(0, 2000)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        switchMap(() => {
+        exhaustMap(() => {
           if (!this.isPollingActive) return of(null);
           return this.fetchFleetState();
         })
@@ -86,6 +92,8 @@ export class FleetTelemetryService {
             if (fallbackResponse) this.updateFleetState(fallbackResponse);
           }),
           catchError(() => {
+            this.hasCheckedBackend.set(true);
+            this.isBackendReachable.set(false);
             console.debug('[FleetTelemetryService] Backend offline or waiting for seeding.');
             return of(null);
           })
@@ -95,11 +103,12 @@ export class FleetTelemetryService {
   }
 
   private updateFleetState(response: FleetStateResponse): void {
-    const prevVehicles = this.vehicles();
     this.vehicles.set(response.vehicles ?? []);
     this.routes.set(response.routes ?? []);
     this.summary.set(response.summary ?? { total: 0, nominal: 0, rerouting: 0, disrupted: 0 });
     this.lastSyncedAt.set(new Date());
+    this.hasCheckedBackend.set(true);
+    this.isBackendReachable.set(true);
 
     // Detect status transitions & emit events
     for (const v of response.vehicles ?? []) {
@@ -108,12 +117,20 @@ export class FleetTelemetryService {
         let eventType: FleetEvent['eventType'] = 'STATUS_CHANGE';
         let msg = `${v.id} transitioned from ${prev} to ${v.status}`;
 
-        if (v.status === 'DISRUPTED') {
+        if (v.status === 'DISRUPTED' || v.status === 'INTERSECTED') {
           eventType = 'ANOMALY_DETECTED';
-          msg = `${v.id} detected route disruption (${v.intersectedAnomalyId ?? 'Hazard Zone'})`;
+          msg = v.intersectedAnomalyId
+            ? `${v.id} has disruption ${v.intersectedAnomalyId} on its route`
+            : `${v.id} has a disruption on its route`;
         } else if (v.status === 'REROUTING') {
           eventType = 'REROUTED';
-          msg = `${v.id} accepted autonomous detour recalculation`;
+          msg = `${v.id} is taking a detour`;
+        } else if (v.status === 'NOMINAL') {
+          eventType = 'STATUS_CHANGE';
+          msg = `${v.id} is now on route`;
+        } else if (v.status === 'IDLE') {
+          eventType = 'STATUS_CHANGE';
+          msg = `${v.id} is idle`;
         }
 
         this.fleetEvents$.next({
@@ -148,18 +165,24 @@ export class FleetTelemetryService {
     return this.http.post<SimulationStatus>(`${this.simulationApiUrl}/seed`, {}).pipe(
       tap((res) => {
         this.isLoading.set(false);
+        this.hasCheckedBackend.set(true);
+        this.isBackendReachable.set(true);
         this.fetchFleetState().subscribe();
         this.fleetEvents$.next({
           id: `seed-${Date.now()}`,
           vehicleId: 'SYSTEM',
           eventType: 'SEEDED',
           currentStatus: 'NOMINAL',
-          message: `Seeded ${res.vehicleCount} corridor vehicles in the Klang Valley`,
+          message: `${res.vehicleCount} demo trucks loaded`,
           timestamp: new Date(),
         });
       }),
       catchError((err) => {
         this.isLoading.set(false);
+        if (isBackendUnreachableError(err)) {
+          this.hasCheckedBackend.set(true);
+          this.isBackendReachable.set(false);
+        }
         throw err;
       })
     );
@@ -168,7 +191,16 @@ export class FleetTelemetryService {
   startSimulation(): Observable<SimulationStatus> {
     return this.http.post<SimulationStatus>(`${this.simulationApiUrl}/start`, {}).pipe(
       tap((res) => {
+        this.hasCheckedBackend.set(true);
+        this.isBackendReachable.set(true);
         this.isSimulationRunning.set(res.running);
+      }),
+      catchError((err) => {
+        if (isBackendUnreachableError(err)) {
+          this.hasCheckedBackend.set(true);
+          this.isBackendReachable.set(false);
+        }
+        throw err;
       })
     );
   }
@@ -176,7 +208,16 @@ export class FleetTelemetryService {
   pauseSimulation(): Observable<SimulationStatus> {
     return this.http.post<SimulationStatus>(`${this.simulationApiUrl}/stop`, {}).pipe(
       tap((res) => {
+        this.hasCheckedBackend.set(true);
+        this.isBackendReachable.set(true);
         this.isSimulationRunning.set(res.running);
+      }),
+      catchError((err) => {
+        if (isBackendUnreachableError(err)) {
+          this.hasCheckedBackend.set(true);
+          this.isBackendReachable.set(false);
+        }
+        throw err;
       })
     );
   }
@@ -186,8 +227,11 @@ export class FleetTelemetryService {
     return this.http.delete<SimulationStatus>(`${this.simulationApiUrl}/reset`).pipe(
       tap(() => {
         this.isLoading.set(false);
+        this.hasCheckedBackend.set(true);
+        this.isBackendReachable.set(true);
         this.isSimulationRunning.set(false);
         this.selectedVehicleId.set(null);
+        this.statusFilter.set('ALL');
         this.vehicles.set([]);
         this.routes.set([]);
         this.summary.set({ total: 0, nominal: 0, rerouting: 0, disrupted: 0 });
@@ -195,6 +239,10 @@ export class FleetTelemetryService {
       }),
       catchError((err) => {
         this.isLoading.set(false);
+        if (isBackendUnreachableError(err)) {
+          this.hasCheckedBackend.set(true);
+          this.isBackendReachable.set(false);
+        }
         throw err;
       })
     );

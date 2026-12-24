@@ -203,6 +203,5 @@ export class EventLogService {
 
   clearLocalLog(): void {
     this.events.set([]);
-    this.seenKeys.clear();
   }
 }

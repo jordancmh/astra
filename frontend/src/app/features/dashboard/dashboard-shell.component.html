@@ -1,93 +1,37 @@
-<div class="dashboard-root">
+<div class="shell" [class.picking]="anomalyService.isDroppingOnMap()">
+  <main class="map-viewport" aria-label="Live map of the Klang Valley">
+    <app-map-view />
+  </main>
 
-  <!-- Header Bar -->
-  <header class="header-bar">
-    <div class="header-left">
-      <div class="brand-mark">
-        <span class="brand-icon">⬡</span>
-        <span class="brand-name">ASTRA</span>
-        <span class="brand-sub">Dynamic Rerouting Engine</span>
-      </div>
-    </div>
-
-    <div class="header-center">
-      <span class="system-status-pill status-nominal">
-        <span class="pulse-dot"></span>
-        SYSTEM OPERATIONAL
-      </span>
-    </div>
-
-    <div class="header-right">
-      <div class="header-meta">
-        <span class="region-tag">KLANG VALLEY</span>
-        <span class="header-time">{{ currentTime | date:'HH:mm:ss' }}</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <div class="content-area">
-
-    <!-- Left Sidebar -->
-    <aside class="sidebar">
-      <app-fleet-telemetry-sidebar class="p-3 border-b border-slate-800"></app-fleet-telemetry-sidebar>
-
-      <section class="sidebar-panel">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="panel-title !mb-0"><span class="panel-icon">⚠️</span>Network Anomalies</h2>
-          @if (anomalyService.hasActiveAnomalies()) {
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">
-              {{ anomalyService.anomalyCount() }}
-            </span>
-          }
+  <div class="panels">
+    <aside class="fleet" appGlass aria-label="Fleet">
+      <header>
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#00633e" />
+          <path d="M16 6.5l7.5 18L16 20.6 8.5 24.5z" fill="#fff" />
+        </svg>
+        <div class="brand">
+          <h1 class="brand-name">ASTRA</h1>
+          <p class="region-tag">Klang Valley</p>
         </div>
-
-        @if (anomalyService.hasActiveAnomalies()) {
-          <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-            @for (anomaly of anomalyService.activeAnomalies(); track anomaly.id) {
-              <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
-                <div>
-                  <div class="font-medium text-slate-200">{{ anomaly.anomalyType }}</div>
-                  <div class="text-[10px] text-slate-400 font-mono">{{ anomaly.id }} · {{ anomaly.radiusMeters }}m</div>
-                </div>
-                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                  {{ anomaly.severity }}
-                </span>
-              </div>
-            }
-          </div>
-        } @else {
-          <div class="panel-empty-state">
-            <span>No anomalies detected</span>
-            <small>Monitoring active</small>
-          </div>
-        }
-      </section>
-
-      <section class="sidebar-panel legend-panel">
-        <h2 class="panel-title">Legend</h2>
-        <ul class="legend-list">
-          <li><span class="legend-dot nominal"></span>Nominal / Optimal</li>
-          <li><span class="legend-dot conflict"></span>Conflict</li>
-          <li><span class="legend-dot disrupted"></span>Disrupted</li>
-          <li><span class="legend-dot rerouting"></span>Rerouting</li>
-        </ul>
-      </section>
+        <div class="status">
+          <time class="num">{{ clockText() }}</time>
+          <p class="connection" [class.down]="connectionState().down" role="status">
+            {{ connectionState().text }}
+          </p>
+        </div>
+      </header>
+      <app-fleet-telemetry-sidebar class="fleet-body" />
     </aside>
 
-    <!-- Map Viewport -->
-    <main class="map-viewport relative">
-      <app-map-view></app-map-view>
-      <app-anomaly-action-bar></app-anomaly-action-bar>
-      <div class="map-hud-badge">
-        <span class="hud-label">BOUNDING REGION</span>
-        <span class="hud-value">Lat 2.90–3.30 · Lng 101.40–101.90</span>
-      </div>
-    </main>
-
+    <app-anomaly-action-bar class="anomaly-panel" />
+    <app-event-log class="event-panel" />
   </div>
 
-  <!-- Event Log Drawer Component -->
-  <app-event-log></app-event-log>
-
+  @if (anomalyService.isDroppingOnMap()) {
+    <div class="pick-hint" role="status">
+      Choose where the disruption is
+      <button type="button" class="btn" (click)="cancelPicking()">Cancel</button>
+    </div>
+  }
 </div>

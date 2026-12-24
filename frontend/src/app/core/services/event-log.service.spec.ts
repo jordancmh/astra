@@ -152,19 +152,64 @@ describe('EventLogService', () => {
     expect(service.filteredEvents().length).toBe(2);
   });
 
-  it('should clear local logs', () => {
-    service.addEntry({
-      id: 'e-1',
-      timestamp: new Date(),
-      category: 'SYSTEM',
-      message: 'System ready',
-      severity: 'LOW',
-      source: 'FLEET_SERVICE',
-    });
-    expect(service.totalCount()).toBe(1);
+  it('should clear local logs while retaining seen backend event IDs across polls', () => {
+    const initialBatch: BackendNegotiationEvent[] = [
+      {
+        id: 'evt-1',
+        anomalyId: 'D-001',
+        vehicleId: 'V-001',
+        affectedRoutes: 'RT-001',
+        eventMessage: 'Right-of-way granted to V-001',
+        createdAt: '2026-11-23T15:30:00Z',
+      },
+      {
+        id: 'evt-2',
+        anomalyId: 'D-002',
+        vehicleId: 'V-002',
+        affectedRoutes: 'RT-002',
+        eventMessage: 'Detour recalculated for V-002',
+        createdAt: '2026-11-23T15:31:00Z',
+      },
+    ];
+
+    service['processBackendEvents'](initialBatch);
+    expect(service.totalCount()).toBe(2);
 
     service.clearLocalLog();
     expect(service.totalCount()).toBe(0);
     expect(service.events()).toEqual([]);
+
+    // Next poll returning the same backend events must not bring them back
+    service['processBackendEvents'](initialBatch);
+    expect(service.totalCount()).toBe(0);
+    expect(service.events()).toEqual([]);
+
+    // A genuinely new backend event must still appear
+    const nextBatch: BackendNegotiationEvent[] = [
+      {
+        id: 'evt-3',
+        anomalyId: 'D-003',
+        vehicleId: 'V-003',
+        affectedRoutes: 'RT-003',
+        eventMessage: 'Detour recalculated for V-003',
+        createdAt: '2026-11-23T15:33:00Z',
+      },
+      ...initialBatch,
+    ];
+    service['processBackendEvents'](nextBatch);
+    expect(service.totalCount()).toBe(1);
+    expect(service.events()[0].id).toBe('evt-3');
+
+    // A genuinely new local event must still appear
+    service.addEntry({
+      id: 'local-new-1',
+      timestamp: new Date('2026-11-23T15:34:00Z'),
+      category: 'SYSTEM',
+      message: 'Disruption D-003 cleared',
+      severity: 'LOW',
+      source: 'ANOMALY_SERVICE',
+    });
+    expect(service.totalCount()).toBe(2);
+    expect(service.events()[0].id).toBe('local-new-1');
   });
 });

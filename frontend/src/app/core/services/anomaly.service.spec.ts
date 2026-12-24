@@ -130,6 +130,7 @@ describe('AnomalyService', () => {
       expect(receivedEvent).toBeDefined();
       expect(receivedEvent?.eventType).toBe('INJECTED');
       expect(receivedEvent?.anomalyId).toBe('D-001');
+      expect(receivedEvent?.message).toBe('Road closure added, routes affected: 1');
 
       // Verify it automatically re-fetches anomalies
       const fetchReq = httpTesting.expectOne(`${environment.apiBaseUrl}/v1/anomalies`);
@@ -146,7 +147,7 @@ describe('AnomalyService', () => {
       service.injectAnomaly(invalidRequest).subscribe({
         next: () => fail('Should have failed validation'),
         error: (err) => {
-          expect(err.message).toContain('outside Klang Valley');
+          expect(err.message).toContain('outside the Klang Valley');
           httpTesting.expectNone(`${environment.apiBaseUrl}/v1/anomalies`);
           done();
         },
@@ -174,6 +175,7 @@ describe('AnomalyService', () => {
       expect(receivedEvent).toBeDefined();
       expect(receivedEvent?.eventType).toBe('CLEARED');
       expect(receivedEvent?.anomalyId).toBe('D-001');
+      expect(receivedEvent?.message).toBe('Disruption D-001 cleared');
     });
   });
 
@@ -200,6 +202,7 @@ describe('AnomalyService', () => {
 
       expect(receivedEvent).toBeDefined();
       expect(receivedEvent?.eventType).toBe('ALL_CLEARED');
+      expect(receivedEvent?.message).toBe('All disruptions cleared (1).');
     });
   });
 
@@ -213,6 +216,20 @@ describe('AnomalyService', () => {
 
       service.setDroppingOnMap(false);
       expect(service.isDroppingOnMap()).toBeFalse();
+    });
+
+    it('should update and clear draftDisruption signal', () => {
+      expect(service.draftDisruption()).toBeNull();
+
+      service.setDraftDisruption({ longitude: 101.5833, latitude: 3.0833, radiusMeters: 600 });
+      expect(service.draftDisruption()).toEqual({
+        longitude: 101.5833,
+        latitude: 3.0833,
+        radiusMeters: 600,
+      });
+
+      service.setDraftDisruption(null);
+      expect(service.draftDisruption()).toBeNull();
     });
   });
 

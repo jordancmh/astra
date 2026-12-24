@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { FleetTelemetryService } from './fleet-telemetry.service';
-import { FleetStateResponse, SimulationStatus } from '../models/fleet.model';
+import { FleetEvent, FleetStateResponse, SimulationStatus } from '../models/fleet.model';
 import { environment } from '../../../environments/environment';
 
 describe('FleetTelemetryService', () => {
@@ -79,6 +79,8 @@ describe('FleetTelemetryService', () => {
     expect(service.summary().total).toBe(0);
     expect(service.selectedVehicleId()).toBeNull();
     expect(service.isSimulationRunning()).toBeFalse();
+    expect(service.hasCheckedBackend()).toBeFalse();
+    expect(service.isBackendReachable()).toBeFalse();
   });
 
   it('should update signals on fetchFleetState', () => {
@@ -93,22 +95,47 @@ describe('FleetTelemetryService', () => {
     expect(service.summary().total).toBe(2);
     expect(service.summary().disrupted).toBe(1);
     expect(service.lastSyncedAt()).not.toBeNull();
+    expect(service.hasCheckedBackend()).toBeTrue();
+    expect(service.isBackendReachable()).toBeTrue();
   });
 
-  it('should filter vehicles reactively by status', () => {
+  it('should filter vehicles reactively by status including INTERSECTED under DISRUPTED', () => {
     service.fetchFleetState().subscribe();
     const req = httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`);
-    req.flush(mockResponse);
+    req.flush({
+      ...mockResponse,
+      vehicles: [
+        ...mockResponse.vehicles,
+        {
+          ...mockResponse.vehicles[0],
+          id: 'V-003',
+          routeId: 'RT-003',
+          status: 'INTERSECTED',
+          intersectedAnomalyId: 'D-002',
+        },
+      ],
+    });
 
-    expect(service.filteredVehicles().length).toBe(2);
+    expect(service.filteredVehicles().length).toBe(3);
 
     service.setStatusFilter('DISRUPTED');
-    expect(service.filteredVehicles().length).toBe(1);
-    expect(service.filteredVehicles()[0].id).toBe('V-001');
+    expect(service.filteredVehicles().map((v) => v.id)).toEqual(['V-001', 'V-003']);
 
     service.setStatusFilter('NOMINAL');
     expect(service.filteredVehicles().length).toBe(1);
     expect(service.filteredVehicles()[0].id).toBe('V-002');
+  });
+
+  it('should reset statusFilter to ALL on resetSimulation', () => {
+    service.setStatusFilter('DISRUPTED');
+    service.selectVehicle('V-001');
+
+    service.resetSimulation().subscribe();
+    const resetReq = httpMock.expectOne(`${environment.apiBaseUrl}/v1/simulation/reset`);
+    resetReq.flush({ running: false, vehicleCount: 0, tickCount: 0, message: 'Reset' } as SimulationStatus);
+
+    expect(service.statusFilter()).toBe('ALL');
+    expect(service.selectedVehicleId()).toBeNull();
   });
 
   it('should select vehicle and compute selectedVehicle signal', () => {
@@ -134,5 +161,80 @@ describe('FleetTelemetryService', () => {
     const stopReq = httpMock.expectOne(`${environment.apiBaseUrl}/v1/simulation/stop`);
     stopReq.flush({ running: false, vehicleCount: 5, tickCount: 5, message: 'Paused' } as SimulationStatus);
     expect(service.isSimulationRunning()).toBeFalse();
+    expect(service.hasCheckedBackend()).toBeTrue();
+    expect(service.isBackendReachable()).toBeTrue();
+  });
+
+  it('should mark backend unreachable when fleet fetch and fallback both fail', () => {
+    service.fetchFleetState().subscribe();
+
+    const primary = httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`);
+    primary.error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+
+    const fallback = httpMock.expectOne(`${environment.apiBaseUrl}/fleet`);
+    fallback.error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+
+    expect(service.hasCheckedBackend()).toBeTrue();
+    expect(service.isBackendReachable()).toBeFalse();
+  });
+
+  it('should emit plain-language seeded event and mark backend reachable on seedFleet', () => {
+    const events: FleetEvent[] = [];
+    service.fleetEvents$.subscribe((e) => events.push(e));
+
+    service.seedFleet().subscribe();
+    const seedReq = httpMock.expectOne(`${environment.apiBaseUrl}/v1/simulation/seed`);
+    seedReq.flush({ running: false, vehicleCount: 5, tickCount: 0, message: 'Seeded' } as SimulationStatus);
+
+    expect(service.hasCheckedBackend()).toBeTrue();
+    expect(service.isBackendReachable()).toBeTrue();
+    expect(events.length).toBe(1);
+    expect(events[0].message).toBe('5 demo trucks loaded');
+
+    const followUp = httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`);
+    followUp.flush(mockResponse);
+  });
+
+  it('should mark backend unreachable when simulation actions get gateway errors', () => {
+    service.seedFleet().subscribe({ error: () => undefined });
+    httpMock
+      .expectOne(`${environment.apiBaseUrl}/v1/simulation/seed`)
+      .error(new ProgressEvent('error'), { status: 502, statusText: 'Bad Gateway' });
+    expect(service.hasCheckedBackend()).toBeTrue();
+    expect(service.isBackendReachable()).toBeFalse();
+
+    service.startSimulation().subscribe({ error: () => undefined });
+    httpMock
+      .expectOne(`${environment.apiBaseUrl}/v1/simulation/start`)
+      .error(new ProgressEvent('error'), { status: 504, statusText: 'Gateway Timeout' });
+    expect(service.isBackendReachable()).toBeFalse();
+  });
+
+  it('should emit plain-language fleet transition messages', () => {
+    const events: FleetEvent[] = [];
+    service.fleetEvents$.subscribe((e) => events.push(e));
+
+    const emitFleet = (status1: FleetStateResponse['vehicles'][0]['status'], anomalyId: string | null) => {
+      service.fetchFleetState().subscribe();
+      httpMock.expectOne(`${environment.apiBaseUrl}/v1/fleet`).flush({
+        ...mockResponse,
+        vehicles: [{ ...mockResponse.vehicles[0], status: status1, intersectedAnomalyId: anomalyId }],
+      });
+    };
+
+    emitFleet('NOMINAL', null);
+    emitFleet('DISRUPTED', 'D-001');
+    emitFleet('INTERSECTED', null);
+    emitFleet('REROUTING', null);
+    emitFleet('NOMINAL', null);
+    emitFleet('IDLE', null);
+
+    expect(events.map((e) => e.message)).toEqual([
+      'V-001 has disruption D-001 on its route',
+      'V-001 has a disruption on its route',
+      'V-001 is taking a detour',
+      'V-001 is now on route',
+      'V-001 is idle',
+    ]);
   });
 });

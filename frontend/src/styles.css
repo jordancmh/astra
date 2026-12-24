@@ -1,30 +1,65 @@
-@import "tailwindcss";
-
-/* ─── ASTRA Design Tokens ─────────────────────────────── */
-:root {
-  /* Status colours */
-  --color-nominal:    #22c55e;
-  --color-conflict:   #f59e0b;
-  --color-disrupted:  #ef4444;
-  --color-rerouting:  #06b6d4;
-
-  /* Surface colours */
-  --color-surface-base:   #0a0f1e;
-  --color-surface-panel:  #0d1528;
-  --color-surface-card:   #111827;
-  --color-border:         #1e2d4a;
-
-  /* Accent / Brand */
-  --color-accent:         #06b6d4;
-  --color-accent-glow:    rgba(6, 182, 212, 0.25);
-
-  /* Typography */
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --font-sans: 'Inter', 'Segoe UI', sans-serif;
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  button, input {
+    font: inherit;
+    color: inherit;
+    background: none;
+    letter-spacing: inherit;
+  }
+  ul, ol {
+    list-style: none;
+  }
+  h1, h2, h3 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+  }
+  svg {
+    display: block;
+  }
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
+/*
+ * ASTRA takes its colours from Malaysian expressway signs: green is the road
+ * running as planned, blue is a detour, yellow is a hazard on the network.
+ * Yellow is never a truck status, and red only ever means a stopped truck.
+ * Every neutral shares the same green hue (165).
+ */
+:root {
+  color-scheme: light;
+
+  --ground: oklch(0.93 0.01 165);
+  --panel: oklch(0.985 0.006 165 / 0.92);
+  --panel-solid: oklch(0.985 0.006 165);
+  --field: oklch(1 0.004 165 / 0.7);
+  --hover: oklch(0.45 0.05 165 / 0.09);
+  --selected: oklch(0.45 0.07 165 / 0.13);
+  --control-line: oklch(0.56 0.03 165);
+  --ink: oklch(0.25 0.03 165);
+  --ink-soft: oklch(0.42 0.026 165);
+
+  --on-route: oklch(0.44 0.105 160);
+  --rerouting: oklch(0.46 0.16 258);
+  --disrupted: oklch(0.48 0.18 28);
+  --hazard: oklch(0.86 0.17 92);
+  --hazard-ink: oklch(0.27 0.05 92);
+
+  --font-sans: 'Overpass', 'Segoe UI', sans-serif;
+  --font-mono: 'Overpass Mono', ui-monospace, monospace;
+
+  --shadow: 0 1px 2px oklch(0.3 0.05 165 / 0.14), 0 14px 36px -10px oklch(0.3 0.06 165 / 0.32);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html, body {
@@ -32,13 +67,232 @@ html, body {
   padding: 0;
   height: 100%;
   width: 100%;
-  background-color: var(--color-surface-base);
-  color: #e2e8f0;
-  font-family: var(--font-sans);
   overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar styling for sidebar panels */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: var(--color-surface-panel); }
-::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+/* Keep html at the 16px root size so 0.8125rem stays at least 13px everywhere. */
+body {
+  font: 500 0.9375rem/1.4 var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--rerouting);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'zero';
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Glass panel ─────────────────────────────────────── */
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: var(--shadow), inset 0 0 0 1px oklch(1 0 165 / 0.6);
+}
+
+/* The refraction layer @avenra/liquid-glass inserts; its own stylesheet is mostly widgets we don't use. */
+.lg-inner {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--panel-solid);
+  }
+  .lg-inner {
+    display: none;
+  }
+}
+
+/* ── Buttons ─────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.15rem 0.85rem 0;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--hover);
+  color: inherit;
+  transition: background-color 0.15s, transform 0.25s var(--ease-out);
+}
+.btn:hover {
+  background: var(--selected);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn.primary {
+  background: var(--on-route);
+  color: oklch(0.99 0.01 165);
+}
+.btn.primary:hover {
+  background: oklch(0.38 0.09 160);
+}
+.btn.quiet {
+  background: none;
+}
+.btn.quiet:hover {
+  background: var(--hover);
+}
+.btn svg {
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.15rem;
+  flex: none;
+}
+
+@media (pointer: coarse) {
+  .btn {
+    min-height: 2.75rem;
+  }
+}
+
+/* ── Hazard sign: the yellow diamond used for every disruption ── */
+.sign {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  margin: 0.25rem;
+  rotate: 45deg;
+  border-radius: 4px;
+  background: var(--hazard);
+  box-shadow: inset 0 0 0 1.5px var(--hazard), inset 0 0 0 2.75px var(--hazard-ink);
+  color: var(--hazard-ink);
+}
+.sign svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  rotate: -45deg;
+}
+
+/* ── Entering / leaving rows ─────────────────────────── */
+.enter {
+  animation: enter 0.35s var(--ease-out);
+}
+.leaving {
+  animation: leave 0.25s ease-in forwards;
+}
+.still {
+  animation: none !important;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ── Mapbox controls and popups ──────────────────────── */
+.mapboxgl-map {
+  font: inherit;
+}
+.mapboxgl-popup-content {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+  font: inherit;
+  color: var(--ink);
+}
+.mapboxgl-popup-content dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.9rem;
+  margin: 0.3rem 0 0.75rem;
+}
+.mapboxgl-popup-content dt {
+  color: var(--ink-soft);
+}
+.mapboxgl-popup-anchor-top .mapboxgl-popup-tip {
+  border-bottom-color: var(--panel-solid);
+}
+.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip {
+  border-top-color: var(--panel-solid);
+}
+.mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
+  border-right-color: var(--panel-solid);
+}
+.mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+  border-left-color: var(--panel-solid);
+}
+.mapboxgl-ctrl-group.mapboxgl-ctrl-group {
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.mapboxgl-ctrl-group button:focus-visible {
+  outline: 3px solid var(--rerouting);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* One ring spreads from a disruption when it lands on the map. */
+.ripple {
+  pointer-events: none;
+}
+.ripple::before {
+  content: '';
+  position: absolute;
+  inset: -90px;
+  border-radius: 50%;
+  border: 4px solid var(--hazard);
+  animation: ripple 1.1s var(--ease-out) forwards;
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.05);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
